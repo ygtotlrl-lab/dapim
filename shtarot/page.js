@@ -19,6 +19,7 @@
   var NO_NAME = 'שם לא ידוע';
   // ההודעות — מחרוזת למשתמש היא קבוע, כמו באפליקציה.
   var MSG = {
+    starT: 'פנייה באישור אלישע', starB: 'הכרטיס של האיש מסומן בכוכב. פונים אליו רק אחרי אישור מאלישע.',
     cleared: 'נסלק',
     clearedPre: 'לסמן שהתרומה של ',
     clearedQ: ' נסלקה?',
@@ -252,7 +253,7 @@
     if (!list.length) return h + '<div class="empty">אין כאן אף אחד כרגע</div>';
     h += list.slice(0, st.lim).map(function (r) {
       var n = callsOf(r.p.client_id).length;
-      return '<button class="row' + (r.st.rank === 3 ? ' later' : '') + '" data-act="open" data-id="' + esc(r.p.client_id) + '">' +
+      return '<button class="row' + (r.st.rank === 3 ? ' later' : '') + (starred(r.p) ? ' star' : '') + '" data-act="open" data-id="' + esc(r.p.client_id) + '">' +
         '<span class="av">' + (r.name ? esc(initials(r.name)) : icon('call')) + '</span>' +
         '<span class="main"><b' + (r.name ? '' : ' class="unk"') + '>' + esc(r.name || NO_NAME) + '</b><small dir="ltr">' + esc(phoneShow(r.p.phone)) + '</small>' +
           (n ? '<small> · ' + n + ' שיחות</small>' : '') + '</span>' + badge(r.st) + '</button>';
@@ -375,8 +376,27 @@
     if (st.open) beat = setInterval(function () { if (st.open) gate({ a: 'beat', person: st.open, dev: dev }).catch(function () { }); }, BEAT_MS);
   }
   function release(pid, keepalive) { if (pid) gate({ a: 'release', person: pid, dev: dev }, keepalive).catch(function () { }); }
+  // כרטיס בגיוס שמסומן בכוכב — פונים רק באישור אלישע, כמו באפליקציה.
+  function starred(p) { var d = p && p.donor_client_id ? donorById(p.donor_client_id) : null; return !!(d && d.starred); }
+  function askStar() {
+    return new Promise(function (res) {
+      var box = document.createElement('div'); box.className = 'ask';
+      box.innerHTML = '<div class="ask-bg" data-ask="no"></div><div class="ask-in" role="alertdialog" aria-modal="true" aria-label="' + MSG.starT + '">' +
+        '<h3>' + MSG.starT + '</h3><p>' + MSG.starB + '</p>' +
+        '<div class="ask-btns"><button class="btn ghost" data-ask="no">ביטול</button><button class="btn" data-ask="yes">יש אישור</button></div></div>';
+      document.body.appendChild(box);
+      box.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-ask]'); if (!b) return;
+        box.remove(); res(b.dataset.ask === 'yes');
+      });
+    });
+  }
   function open(id, keepNav) {
     if (st.busy) return Promise.resolve(false);
+    if (starred(personById(id))) return askStar().then(function (ok) { return ok ? openNow(id, keepNav) : false; });
+    return openNow(id, keepNav);
+  }
+  function openNow(id, keepNav) {
     st.busy = true;
     if (!keepNav) st.nav = matches().map(function (r) { return r.p.client_id; });
     return gate({ a: 'open', person: id, dev: dev }).then(function (r) {

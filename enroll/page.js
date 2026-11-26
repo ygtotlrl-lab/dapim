@@ -202,7 +202,7 @@
       if(IDF&&IDKIND==='pp') data._idtype='דרכון';
       if(SUNSET) data._sunset='נולד אחרי השקיעה';
       var row={client_id:id,school_year:YEAR,data:data,files:files,updated_at:Date.now()};
-      var r2=await fetch(A.url+'/functions/v1/hr-pub',{method:'POST',body:JSON.stringify({action:'submit',form:'enroll',row:row})});
+      var r2=await fetch(A.url+'/functions/v1/hr-gate',{method:'POST',body:JSON.stringify({action:'submit',form:'enroll',row:row})});
       if(!r2.ok) throw new Error('insert '+r2.status);
       if(IDF) FormGate.drop();
       done(id,data,files);

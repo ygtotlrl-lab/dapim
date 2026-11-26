@@ -34,7 +34,7 @@
   }
   var A=self.APP&&self.APP.supabase;
   if(!A){document.getElementById('list').innerHTML='<div class="msg">הרשימה אינה זמינה</div>';return;}
-  fetch(A.url+'/functions/v1/hr-pub',{method:'POST',body:JSON.stringify({action:'cfg',key:'contacts'})})
+  fetch(A.url+'/functions/v1/hr-gate',{method:'POST',body:JSON.stringify({action:'cfg',key:'contacts'})})
     .then(function(r){return r.json();})
     .then(function(rows){var v=null;try{v=JSON.parse(rows[0].value);}catch(e){}render(v);})
     .catch(function(){document.getElementById('list').innerHTML='<div class="msg">אין חיבור — נסו שוב מאוחר יותר</div>';});

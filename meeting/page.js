@@ -66,7 +66,7 @@
   var PV=null;
   function previewStaff(){
     if(PV) return Promise.resolve(PV);
-    return fetch(A.url+'/functions/v1/hr-pub',{method:'POST',body:JSON.stringify({action:'cfg',key:'contacts'})})
+    return fetch(A.url+'/functions/v1/hr-gate',{method:'POST',body:JSON.stringify({action:'cfg',key:'contacts'})})
       .then(function(r){return r.json();}).then(function(rows){
         var v=JSON.parse(rows[0].value), cls=[], mg=[], re=/ראש הישיבה|משגיח ראשי|מנהל הלימודים/;
         (v.groups||[]).forEach(function(g){(g.rows||[]).forEach(function(x){

@@ -45,6 +45,16 @@ main{max-width:820px;margin:0 auto;padding:16px 16px 40px}
 .cnt{font-size:12px;font-weight:700;background:var(--border-2);color:var(--text-3);border-radius:14px;padding:2px 8px}
 .dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
 @media (min-width:640px){.dash{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* היום לפי שגריר — לשגריר מנהל: שורה לכל שגריר, ולחיצה מסננת את הרשימה אליו */
+.ba-t{display:grid;gap:2px}
+.ba-r{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,.7fr)) minmax(0,1fr);align-items:center;gap:8px;width:100%;border:0;background:none;
+  border-radius:10px;padding:8px 10px;text-align:start;font:inherit;color:var(--text);cursor:pointer;font-variant-numeric:tabular-nums}
+.ba-r span{text-align:center}
+.ba-r .ok{color:var(--ok);font-weight:700}
+.ba-r b{min-width:0;overflow-wrap:anywhere}
+.ba-r.hd{cursor:default;font-size:12px;color:var(--text-3);font-weight:700;padding-block:0}
+button.ba-r:nth-child(even){background:var(--bg)}
+button.ba-r.on{background:var(--brand-soft);color:var(--brand-ink)}
 .k{display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px 12px}
 .k span{font-size:12px;color:var(--text-3);font-weight:600}
 .k b{font-size:22px;font-weight:800;line-height:1.1;color:var(--brand-ink);font-variant-numeric:tabular-nums}

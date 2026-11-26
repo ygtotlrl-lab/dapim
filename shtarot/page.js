@@ -74,7 +74,7 @@
     if (!v) { v = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random()); try { sessionStorage.setItem(k, v); } catch (e) { } }
     return 'page-' + v;
   })();
-  var st = { amb: '', people: [], calls: [], methods: [], ambs: [], donors: [], q: '', f: 'queue', lim: PAGE, open: null, call: null, nav: [], busy: false };
+  var st = { amb: '', admin: false, ambF: '', people: [], calls: [], methods: [], ambs: [], donors: [], q: '', f: 'queue', lim: PAGE, open: null, call: null, nav: [], busy: false };
   var ix = null, beat = 0;
 
   function $(s, r) { return (r || document).querySelector(s); }
@@ -136,6 +136,7 @@
   function matches() {
     var q = st.q.trim().toLowerCase(), qd = digits(q), f = FILTERS[st.f] || FILTERS.queue, rows = [];
     st.people.forEach(function (p) {
+      if (st.ambF && (st.ambF === '-' ? p.amb : p.amb !== st.ambF)) return;
       var s = pState(p);
       if (!f(s, p)) return;
       var name = p.name || '';
@@ -240,6 +241,43 @@
       return '<div class="k' + (t[2] ? ' ' + t[2] : '') + '"><span>' + t[0] + '</span><b>' + t[1] + '</b></div>';
     }).join('');
   }
+  // היום לפי שגריר — לשגריר מנהל, שרואה את כולם: לכל שגריר כמה בתור אצלו (השגריר של האיש), ומה עשה היום (השגריר שבשיחה) —
+  // שיחות, תרומות וסכום, באותו חשבון כמו בלוח; לחיצה על שורה מסננת את הרשימה אליו.
+  function byAmbHTML() {
+    if (!st.admin) return '';
+    var t0 = new Date(); t0.setHours(0, 0, 0, 0); t0 = +t0;
+    var rows = {}, row = function (a) { return rows[a] || (rows[a] = { q: 0, calls: 0, n: 0, sum: 0 }); };
+    var g = function (c) { return !!c && GIVE.indexOf(c.status) >= 0; }, amt = function (c) { return g(c) ? (Number(c.amount) || 0) : 0; };
+    st.people.forEach(function (p) {
+      if (pState(p).k !== 'done') row(p.amb || '').q++;
+      var cs = callsOf(p.client_id), last = cs[cs.length - 1], before = null;
+      cs.forEach(function (c) { if (Date.parse(c.call_at) >= t0) row(c.ambassador || '').calls++; });
+      if (!last || Date.parse(last.call_at) < t0) return;
+      for (var i = cs.length - 1; i >= 0; i--) if (Date.parse(cs[i].call_at) < t0) { before = cs[i]; break; }
+      var r = row(last.ambassador || '');
+      r.n += (g(last) ? 1 : 0) - (g(before) ? 1 : 0);
+      r.sum += amt(last) - amt(before);
+    });
+    var order = st.ambs.concat(Object.keys(rows)).filter(function (a, i, all) { return all.indexOf(a) === i && rows[a] && (rows[a].q || rows[a].calls); });
+    if (!order.length) return '';
+    return '<section class="card by-amb"><h2>היום לפי שגריר</h2><div class="ba-t">' +
+      '<div class="ba-r hd"><span>שגריר</span><span>בתור</span><span>שיחות</span><span>תרומות</span><span>סכום</span></div>' +
+      order.map(function (a) {
+        var r = rows[a];
+        return '<button class="ba-r' + (st.ambF === (a || '-') ? ' on' : '') + '" data-act="amb-f" data-v="' + esc(a || '-') + '"><b>' + esc(a || 'ללא שגריר') + '</b>' +
+          '<span>' + r.q + '</span><span>' + r.calls + '</span><span>' + r.n + '</span><span class="ok">' + (r.sum ? ils(r.sum) : '—') + '</span></button>';
+      }).join('') + '</div></section>';
+  }
+  function ambSelHTML() {
+    if (!st.admin) return '';
+    var n = {};
+    st.people.forEach(function (p) { if (pState(p).k !== 'done') { var a = p.amb || '-'; n[a] = (n[a] || 0) + 1; } });
+    var list = st.ambs.filter(function (a) { return n[a]; });
+    if (n['-']) list.push('-');
+    return '<select class="inp' + (st.ambF ? ' on' : '') + '" id="amb-f" aria-label="סינון לפי שגריר"><option value="">כל השגרירים</option>' + list.map(function (a) {
+      return '<option value="' + esc(a) + '"' + (st.ambF === a ? ' selected' : '') + '>' + esc(a === '-' ? 'ללא שגריר' : a) + ' · ' + n[a] + '</option>';
+    }).join('') + '</select>';
+  }
   function badge(s) {
     if (s.k === 'new') return '';
     if (s.k === 'cb') return '<span class="badge warn">' + (s.at ? 'לחזור ' + esc(whenShow(s.at)) : 'לחזור') + '</span>';
@@ -256,7 +294,7 @@
       return '<button class="row' + (r.st.rank === 3 ? ' later' : '') + (starred(r.p) ? ' star' : '') + '" data-act="open" data-id="' + esc(r.p.client_id) + '">' +
         '<span class="av">' + (r.name ? esc(initials(r.name)) : icon('call')) + '</span>' +
         '<span class="main"><b' + (r.name ? '' : ' class="unk"') + '>' + esc(r.name || NO_NAME) + '</b><small dir="ltr">' + esc(phoneShow(r.p.phone)) + '</small>' +
-          (n ? '<small> · ' + n + ' שיחות</small>' : '') + '</span>' + badge(r.st) + '</button>';
+          (n ? '<small> · ' + n + ' שיחות</small>' : '') + (st.admin && r.p.amb ? '<small> · ' + esc(r.p.amb) + '</small>' : '') + '</span>' + badge(r.st) + '</button>';
     }).join('');
     if (list.length > st.lim) h += '<div class="more"><button class="btn ghost" data-act="more">הצג עוד · ' + (list.length - st.lim) + '</button></div>';
     return h;
@@ -275,16 +313,18 @@
   }
   function toolsSync() {
     var w = $('#wait'); if (w) w.innerHTML = waitHTML();
+    var ba = $('#by-amb'); if (ba) ba.innerHTML = byAmbHTML();
+    var af = $('#amb-f'); if (af && document.activeElement !== af) af.outerHTML = ambSelHTML();
     document.querySelectorAll('.seg button').forEach(function (b) { b.classList.toggle('on', b.dataset.v === st.f); });
     var r = $('#res');
     if (r && document.activeElement !== r) r.outerHTML = resHTML();
   }
   function viewHTML() {
-    return '<section class="dash" id="dash">' + dashHTML() + '</section><div id="wait">' + waitHTML() + '</div>' +
+    return '<section class="dash" id="dash">' + dashHTML() + '</section><div id="by-amb">' + byAmbHTML() + '</div><div id="wait">' + waitHTML() + '</div>' +
       '<section class="card"><input class="inp search" id="q" aria-label="חיפוש לפי שם או טלפון" placeholder="חיפוש לפי שם או טלפון" value="' + esc(st.q) + '">' +
         '<div class="tools"><div class="seg" role="group" aria-label="סינון">' + FILTER_LIST.slice(0, 2).map(function (o) {
           return '<button class="' + (st.f === o[0] ? 'on' : '') + '" data-act="filter" data-v="' + o[0] + '">' + o[1] + '</button>';
-        }).join('') + '</div>' + resHTML() + '</div></section>' +
+        }).join('') + '</div>' + resHTML() + ambSelHTML() + '</div></section>' +
       '<section class="card" id="list">' + listHTML() + '</section>';
   }
   function refresh() {
@@ -514,7 +554,10 @@
       '<div class="fld"><span>כרטיס בגיוס</span><input type="hidden" id="p-donor" value="' + esc(d ? d.client_id : '') + '"><div id="d-box">' + donorBoxHTML(d) + '</div></div>' +
       '<div class="f2"><label class="fld"><span>שם</span><input class="inp" id="p-name" value="' + esc(p.name || '') + '"' + (d ? ' disabled' : '') + '></label>' +
       '<label class="fld"><span>טלפון *</span><input class="inp" id="p-phone" inputmode="tel" dir="ltr" value="' + esc(p.phone || '') + '"></label></div>' +
-      '<label class="fld"><span>הערה</span><input class="inp" id="p-note" value="' + esc(p.note || '') + '"></label>',
+      '<label class="fld"><span>הערה</span><input class="inp" id="p-note" value="' + esc(p.note || '') + '"></label>' +
+      // השגריר — רק לשגריר מנהל; ריק — השגריר שבכרטיס, והבחירה כאן אינה נוגעת בכרטיס
+      (st.admin ? '<label class="fld"><span>שגריר</span><select class="inp" id="p-amb"><option value="">' + esc(d && d.ambassador ? 'מהכרטיס — ' + d.ambassador : 'ללא שגריר') + '</option>' +
+        st.ambs.map(function (a) { return '<option' + (p.ambassador === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></label>' : ''),
       '<button class="btn ghost" data-act="m-close">ביטול</button><button class="btn danger" data-act="p-del">מחיקה</button>' +
       '<button class="btn" data-act="p-save">שמירה</button>');
   }
@@ -535,7 +578,9 @@
     var dup = dupOf(p.client_id, donor ? donorById(donor).name : name, phone);
     var go = function () {
       var btn = $('[data-act="p-save"]'); busy(btn, true);
-      return gate({ a: 'person', id: p.client_id, donor: donor, name: nul(name), phone: phone, note: nul($('#p-note').value), dev: dev }).then(function (r) {
+      var body = { a: 'person', id: p.client_id, donor: donor, name: nul(name), phone: phone, note: nul($('#p-note').value), dev: dev };
+      if (st.admin && $('#p-amb')) body.amb = $('#p-amb').value || null;
+      return gate(body).then(function (r) {
         busy(btn, false);
         if (!r.ok || !r.person) { toast(r.why === 'phone' ? MSG.needPhone : MSG.saveFail, true); return; }
         var i = st.people.findIndex(function (x) { return x.client_id === p.client_id; });
@@ -615,6 +660,7 @@
     if (!el || el.disabled) return;
     var a = el.dataset.act, cur;
     if (a === 'filter') { st.f = el.dataset.v; st.lim = PAGE; refresh(); }
+    else if (a === 'amb-f') { st.ambF = st.ambF === el.dataset.v ? '' : el.dataset.v; st.lim = PAGE; refresh(); }
     else if (a === 'more') { st.lim += PAGE * 4; refresh(); }
     else if (a === 'open') open(el.dataset.id);
     else if (a === 'close') leave(close);
@@ -651,6 +697,7 @@
   });
   document.addEventListener('change', function (e) {
     if (e.target.id === 'res') { st.f = e.target.value || 'queue'; st.lim = PAGE; refresh(); return; }
+    if (e.target.id === 'amb-f') { st.ambF = e.target.value; st.lim = PAGE; refresh(); return; }
     if (e.target.id === 'c-status') { var v = e.target.value; $('#c-give').hidden = GIVE.indexOf(v) < 0; $('#c-when-box').hidden = v !== 'cb'; }
   });
   document.addEventListener('input', function (e) {
@@ -674,7 +721,7 @@
       else fail(MSG.loadFail, MSG.loadFailHelp, true);
       return;
     }
-    st.amb = r.amb; st.people = r.people; st.calls = r.calls; st.methods = r.methods || []; st.ambs = r.ambs || []; st.donors = r.donors || [];
+    st.amb = r.amb; st.admin = !!r.admin; st.people = r.people; st.calls = r.calls; st.methods = r.methods || []; st.ambs = r.ambs || []; st.donors = r.donors || [];
     $('#amb').textContent = r.amb;
     $('#view').innerHTML = viewHTML();
     // השיחות מתרעננות ברקע — מה שטלפנים אחרים רשמו נכנס לתור בלי רענון הדף.

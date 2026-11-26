@@ -523,7 +523,7 @@
   }
   function busy(el, on) { if (el) el.disabled = on; }
 
-  // פרטי האיש — כרטיס בגיוס (חיפוש לפי שם או טלפון; השם ממנו), או שם; טלפון חובה; הערה.
+  // פרטי האיש — «שם»: שדה אחד, כמו באפליקציה — ההקלדה מחפשת בכרטיסים, ובחירה משייכת לכרטיס (והשם ממנו); ומה שהוקלד בלי בחירה — שם חופשי; טלפון חובה; הערה.
   function donorListHTML(q) {
     q = String(q || '').trim().toLowerCase();
     if (!q) return '';
@@ -536,23 +536,21 @@
         (d.phone ? '<small dir="ltr">' + esc(phoneShow(d.phone)) + '</small>' : '') + '</button>';
     }).join('');
   }
-  function donorBoxHTML(d) {
+  function donorBoxHTML(d, name) {
     return d ? '<div class="d-on"><b>' + esc(d.name) + '</b><button type="button" class="ib ghost" data-act="d-clear" aria-label="ביטול הבחירה">' + icon('close') + '</button></div>'
-             : '<input class="inp" id="d-q" placeholder="חיפוש כרטיס — או שם וטלפון למטה" autocomplete="off"><div id="d-list" class="d-list"></div>';
+             : '<input class="inp" id="d-q" aria-label="שם — חיפוש כרטיס או שם חופשי" placeholder="חיפוש כרטיס או שם חופשי…" autocomplete="off" value="' + esc(name || '') + '"><div id="d-list" class="d-list"></div>';
   }
   function donorPick(id) {
-    var d = id ? donorById(id) : null, box = $('#d-box'), nm = $('#p-name'), ph = $('#p-phone');
+    var d = id ? donorById(id) : null, box = $('#d-box'), ph = $('#p-phone');
     $('#p-donor').value = d ? d.client_id : '';
     box.innerHTML = donorBoxHTML(d);
-    if (nm) { nm.value = d ? d.name : ''; nm.disabled = !!d; }
     if (ph && d && d.phone && !ph.value.trim()) ph.value = d.phone;
     if (!d) { var q = $('#d-q'); if (q) q.focus(); }
   }
   function formPerson(p) {
     var d = p.donor_client_id ? donorById(p.donor_client_id) : null;
     mdl(MSG.personEdit,
-      '<div class="fld"><span>כרטיס בגיוס</span><input type="hidden" id="p-donor" value="' + esc(d ? d.client_id : '') + '"><div id="d-box">' + donorBoxHTML(d) + '</div></div>' +
-      '<div class="f2"><label class="fld"><span>שם</span><input class="inp" id="p-name" value="' + esc(p.name || '') + '"' + (d ? ' disabled' : '') + '></label>' +
+      '<div class="f2"><div class="fld"><span>שם</span><input type="hidden" id="p-donor" value="' + esc(d ? d.client_id : '') + '"><div id="d-box">' + donorBoxHTML(d, p.name) + '</div></div>' +
       '<label class="fld"><span>טלפון *</span><input class="inp" id="p-phone" inputmode="tel" dir="ltr" value="' + esc(p.phone || '') + '"></label></div>' +
       '<label class="fld"><span>הערה</span><input class="inp" id="p-note" value="' + esc(p.note || '') + '"></label>' +
       // השגריר — רק לשגריר מנהל, כמו איש הקשר בתכנית: נלקח מהכרטיס כברירה, ונשמר באיש בלבד — הכרטיס אינו משתנה
@@ -573,7 +571,7 @@
   }
   function savePerson() {
     var p = personById(st.open); if (!p) return;
-    var donor = $('#p-donor').value || null, phone = $('#p-phone').value.replace(/[\s-]/g, ''), name = donor ? '' : $('#p-name').value;
+    var donor = $('#p-donor').value || null, phone = $('#p-phone').value.replace(/[\s-]/g, ''), name = donor ? '' : ($('#d-q') ? $('#d-q').value.trim() : '');
     if (!digits(phone)) { toast(MSG.needPhone, true); return; }
     var dup = dupOf(p.client_id, donor ? donorById(donor).name : name, phone);
     var go = function () {

@@ -555,9 +555,9 @@
       '<div class="f2"><label class="fld"><span>שם</span><input class="inp" id="p-name" value="' + esc(p.name || '') + '"' + (d ? ' disabled' : '') + '></label>' +
       '<label class="fld"><span>טלפון *</span><input class="inp" id="p-phone" inputmode="tel" dir="ltr" value="' + esc(p.phone || '') + '"></label></div>' +
       '<label class="fld"><span>הערה</span><input class="inp" id="p-note" value="' + esc(p.note || '') + '"></label>' +
-      // השגריר — רק לשגריר מנהל; ריק — השגריר שבכרטיס, והבחירה כאן אינה נוגעת בכרטיס
-      (st.admin ? '<label class="fld"><span>שגריר</span><select class="inp" id="p-amb"><option value="">' + esc(d && d.ambassador ? 'מהכרטיס — ' + d.ambassador : 'ללא שגריר') + '</option>' +
-        st.ambs.map(function (a) { return '<option' + (p.ambassador === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></label>' : ''),
+      // השגריר — רק לשגריר מנהל, כמו איש הקשר בתכנית: נלקח מהכרטיס כברירה, ונשמר באיש בלבד — הכרטיס אינו משתנה
+      (st.admin ? '<label class="fld"><span>שגריר</span><select class="inp" id="p-amb"><option value="">— ללא —</option>' +
+        st.ambs.concat(p.amb && st.ambs.indexOf(p.amb) < 0 ? [p.amb] : []).map(function (a) { return '<option' + (p.amb === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></label>' : ''),
       '<button class="btn ghost" data-act="m-close">ביטול</button><button class="btn danger" data-act="p-del">מחיקה</button>' +
       '<button class="btn" data-act="p-save">שמירה</button>');
   }

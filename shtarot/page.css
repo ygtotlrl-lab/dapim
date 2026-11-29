@@ -43,8 +43,17 @@ main{max-width:820px;margin:0 auto;padding:16px 16px 40px}
 .card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:16px;margin-bottom:12px}
 .card h2{display:flex;align-items:center;gap:8px;font-size:18px;font-weight:800;color:var(--brand-ink);margin-bottom:8px}
 .cnt{font-size:12px;font-weight:700;background:var(--border-2);color:var(--text-3);border-radius:14px;padding:2px 8px}
-.dash{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
-@media (min-width:640px){.dash{grid-template-columns:repeat(4,minmax(0,1fr))}}
+/* העיגולים — כמו באפליקציה: מתחת לחיפוש ולסינון, בקו מקווקו; בצבע האפליקציה, והסכום בירוק */
+.dash{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 4px;margin-top:14px;padding-top:14px;border-top:1px dashed var(--border)}
+.dot{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;min-width:0}
+.dot-c{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;background:var(--brand-soft);box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--brand-fill) 28%,transparent)}
+.dot-c b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;direction:ltr;color:var(--brand-ink)}
+.dot.ok .dot-c{background:var(--ok-soft,var(--brand-soft));box-shadow:inset 0 0 0 3px color-mix(in srgb,var(--ok) 35%,transparent)} .dot.ok b{color:var(--ok)}
+.dot-t{font-size:12px;font-weight:800;color:var(--text);line-height:1.25}
+/* ממתינים לטיפול — רשימה נפתחת */
+.wait > h2.fold{cursor:pointer;margin-bottom:0}
+.wait.open > h2.fold{margin-bottom:8px}
+.wait > h2.fold .st{margin-inline-start:auto;color:var(--text-3);display:flex}
 /* היום לפי שגריר — לשגריר מנהל: שורה לכל שגריר, ולחיצה מסננת את הרשימה אליו */
 .ba-t{display:grid;gap:2px}
 .ba-r{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,.7fr)) minmax(0,1fr);align-items:center;gap:8px;width:100%;border:0;background:none;
@@ -55,10 +64,6 @@ main{max-width:820px;margin:0 auto;padding:16px 16px 40px}
 .ba-r.hd{cursor:default;font-size:12px;color:var(--text-3);font-weight:700;padding-block:0}
 button.ba-r:nth-child(even){background:var(--bg)}
 button.ba-r.on{background:var(--brand-soft);color:var(--brand-ink)}
-.k{display:flex;flex-direction:column;gap:2px;min-width:0;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:8px 12px}
-.k span{font-size:12px;color:var(--text-3);font-weight:600}
-.k b{font-size:22px;font-weight:800;line-height:1.1;color:var(--brand-ink);font-variant-numeric:tabular-nums}
-.k.ok b{color:var(--ok)}
 .inp{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:16px;min-width:0}
 .inp:focus{outline:2px solid var(--brand-fill);outline-offset:1px}
 textarea.inp{resize:vertical;min-height:84px}
@@ -88,6 +93,7 @@ textarea.inp{resize:vertical;min-height:84px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:700;border-radius:14px;padding:11px 18px;
   background:var(--brand-fill);color:var(--on-brand);border:1px solid transparent}
 .btn.ghost{background:transparent;color:var(--text-2);border-color:var(--border)}
+.btn.soft{background:var(--brand-soft);color:var(--brand-ink);border-color:transparent}
 .btn:disabled{opacity:.45;cursor:default}
 .more{display:flex;justify-content:center;margin-top:12px}
 /* חלון האיש — על כל המסך בטלפון, וממורכז במסך רחב. */

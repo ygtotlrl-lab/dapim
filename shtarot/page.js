@@ -64,6 +64,7 @@
     call: '<path d="M6.2 3.8h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a1.6 1.6 0 0 1-1.7 1.6A16.2 16.2 0 0 1 4.6 5.5 1.6 1.6 0 0 1 6.2 3.8z"/>',
     whatsapp: '<g transform="translate(1.6 1.6) scale(.0578)" fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M307.546 52.5655C273.709 18.685 228.706 0.0171895 180.756 0C81.951 0 1.53846 80.404 1.50408 179.235C1.48689 210.829 9.74646 241.667 25.4319 268.844L0 361.736L95.0236 336.811C121.203 351.096 150.683 358.616 180.679 358.625H180.756C279.544 358.625 359.966 278.212 360 179.381C360.017 131.483 341.392 86.4547 307.546 52.5741V52.5655ZM180.756 328.354H180.696C153.966 328.346 127.744 321.16 104.865 307.589L99.4242 304.358L43.034 319.149L58.0834 264.168L54.5423 258.53C39.6304 234.809 31.749 207.391 31.7662 179.244C31.8006 97.1036 98.6334 30.2707 180.817 30.2707C220.61 30.2879 258.015 45.8015 286.145 73.9665C314.276 102.123 329.755 139.562 329.738 179.364C329.703 261.513 262.871 328.346 180.756 328.346V328.354ZM262.475 216.777C257.997 214.534 235.978 203.704 231.869 202.209C227.761 200.713 224.779 199.966 221.796 204.452C218.814 208.939 210.228 219.029 207.615 222.011C205.002 225.002 202.389 225.372 197.911 223.128C193.434 220.885 179.003 216.158 161.891 200.902C148.578 189.024 139.587 174.362 136.975 169.875C134.362 165.389 136.7 162.965 138.934 160.739C140.945 158.728 143.412 155.505 145.655 152.892C147.899 150.279 148.638 148.406 150.133 145.423C151.629 142.432 150.881 139.82 149.764 137.576C148.646 135.333 139.691 113.287 135.952 104.323C132.316 95.5909 128.621 96.777 125.879 96.6309C123.266 96.5019 120.284 96.4762 117.293 96.4762C114.302 96.4762 109.454 97.5935 105.346 102.08C101.238 106.566 89.6691 117.404 89.6691 139.441C89.6691 161.478 105.716 182.785 107.959 185.776C110.202 188.767 139.544 234.001 184.469 253.408C195.153 258.023 203.498 260.782 210.004 262.845C220.731 266.257 230.494 265.776 238.212 264.624C246.816 263.335 264.71 253.786 268.44 243.326C272.17 232.866 272.17 223.893 271.053 222.028C269.936 220.163 266.945 219.037 262.467 216.794L262.475 216.777Z"/></g>',
     chat: '<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H11l-4.5 3.8V16A2.5 2.5 0 0 1 4 13.5z"/>',
+    down: '<path d="M6 9l6 6 6-6"/>', up: '<path d="M6 15l6-6 6 6"/>',
     close: '<path d="M6 6l12 12M18 6L6 18"/>', check: '<path d="M5.5 12.5l4.2 4.2L18.5 8"/>', edit: '<path d="M14.5 5.5l4 4L9 19H5v-4z"/><path d="M12.5 7.5l4 4"/>', prev: '<path d="M9 6l6 6-6 6"/>', next: '<path d="M15 6l-6 6 6 6"/>'
   };
   function icon(n) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[n] + '</svg>'; }
@@ -187,10 +188,12 @@
           (give ? '<b class="w-amt">' + (c.amount != null ? ils(c.amount) : '—') + '</b>' : '') +
           '<span class="w-who"><b>' + esc(p.name || NO_NAME) + '</b><small>' + esc([c.ambassador, c.note].filter(Boolean).join(' · ')) + '</small></span>' +
           (give && c.method ? '<small class="w-m">' + esc(c.method) + '</small>' : '') + '</button>' +
-          '<button class="btn sm" data-act="next" data-id="' + esc(c.client_id) + '">' + icon('check') + part[1] + '</button></div>';
+          '<button class="btn soft sm" data-act="next" data-id="' + esc(c.client_id) + '">' + icon('check') + 'סמן כ' + part[1] + '</button></div>';
       }).join('');
     });
-    return h ? '<section class="card wait"><h2>ממתינים לטיפול<span class="cnt">' + total + '</span></h2>' + h + '</section>' : '';
+    // רשימה נפתחת, כמו באפליקציה — סגורה בכניסה; הכותרת והמונה תמיד גלויים
+    return h ? '<section class="card wait' + (st.waitOpen ? ' open' : '') + '"><h2 class="fold" data-act="wait-toggle" aria-expanded="' + !!st.waitOpen + '">ממתינים לטיפול<span class="cnt">' + total + '</span>' +
+      '<span class="st">' + icon(st.waitOpen ? 'up' : 'down') + '</span></h2>' + (st.waitOpen ? h : '') + '</section>' : '';
   }
   function formNext(c) {
     var nx = nextOf(c), p = personById(c.person_client_id);
@@ -234,14 +237,17 @@
 
   // ── המסך ──
   // הלוח — נתונים בלבד, לא סינון: כמה בתור, והשיחות והתרומות של השגריר היום.
+  // העיגולים — נתונים בלבד, כמו באפליקציה: בצבע האפליקציה, והסכום בירוק
+  function kShort(v) { var a = Math.abs(v); return a >= 1e6 ? (Math.round(v / 1e5) / 10) + 'M' : a >= 1000 ? Math.round(v / 100) / 10 + 'K' : String(Math.round(v)); }
   function dashHTML() {
     var queue = 0;
     st.people.forEach(function (p) { if (pState(p).k !== 'done') queue++; });
     var mine = st.calls.filter(function (c) { return c.ambassador === st.amb && isToday(c.call_at); }), g = giveToday();
-    return [['בתור', queue], ['השיחות שלי היום', mine.length], ['התרומות שלי היום', g.n], ['הסכום שלי היום', ils(g.sum), 'ok']].map(function (t) {
-      return '<div class="k' + (t[2] ? ' ' + t[2] : '') + '"><span>' + t[0] + '</span><b>' + t[1] + '</b></div>';
+    return [['בתור', String(queue), ''], ['השיחות שלי היום', String(mine.length), ''], ['התרומות שלי היום', String(g.n), ''], ['הסכום שלי היום', kShort(g.sum), 'ok', ils(g.sum)]].map(function (t) {
+      return '<div class="dot ' + t[2] + '" title="' + esc(t[0] + ' ' + (t[3] || t[1])) + '"><span class="dot-c"><b>' + esc(t[1]) + '</b></span><span class="dot-t">' + t[0] + '</span></div>';
     }).join('');
   }
+
   // היום לפי שגריר — לשגריר מנהל, שרואה את כולם: לכל שגריר כמה בתור אצלו (השגריר של האיש), ומה עשה היום (השגריר שבשיחה) —
   // שיחות, תרומות וסכום, באותו חשבון כמו בלוח; לחיצה על שורה מסננת את הרשימה אליו.
   function byAmbHTML() {
@@ -321,11 +327,12 @@
     if (r && document.activeElement !== r) r.outerHTML = resHTML();
   }
   function viewHTML() {
-    return '<section class="dash" id="dash">' + dashHTML() + '</section><div id="by-amb">' + byAmbHTML() + '</div><div id="wait">' + waitHTML() + '</div>' +
-      '<section class="card"><input class="inp search" id="q" aria-label="חיפוש לפי שם או טלפון" placeholder="חיפוש לפי שם או טלפון" value="' + esc(st.q) + '">' +
+    // בראש — רכיב אחד: חיפוש וסינון, ומתחתם בקו מקווקו העיגולים; ואחריו «היום לפי שגריר», «ממתינים לטיפול» והרשימה
+    return '<section class="card"><input class="inp search" id="q" aria-label="חיפוש לפי שם או טלפון" placeholder="חיפוש לפי שם או טלפון" value="' + esc(st.q) + '">' +
         '<div class="tools"><div class="seg" role="group" aria-label="סינון">' + FILTER_LIST.slice(0, 2).map(function (o) {
           return '<button class="' + (st.f === o[0] ? 'on' : '') + '" data-act="filter" data-v="' + o[0] + '">' + o[1] + '</button>';
-        }).join('') + '</div>' + resHTML() + ambSelHTML() + '</div></section>' +
+        }).join('') + '</div>' + resHTML() + ambSelHTML() + '</div><div class="dash" id="dash">' + dashHTML() + '</div></section>' +
+      '<div id="by-amb">' + byAmbHTML() + '</div><div id="wait">' + waitHTML() + '</div>' +
       '<section class="card" id="list">' + listHTML() + '</section>';
   }
   function refresh() {
@@ -660,6 +667,7 @@
     var el = e.target.closest('[data-act]');
     if (!el || el.disabled) return;
     var a = el.dataset.act, cur;
+    if (a === 'wait-toggle') { st.waitOpen = !st.waitOpen; var w = $('#wait'); if (w) w.innerHTML = waitHTML(); }
     if (a === 'filter') { st.f = el.dataset.v; st.lim = PAGE; refresh(); }
     else if (a === 'amb-f') { st.ambF = st.ambF === el.dataset.v ? '' : el.dataset.v; st.lim = PAGE; refresh(); }
     else if (a === 'more') { st.lim += PAGE * 4; refresh(); }

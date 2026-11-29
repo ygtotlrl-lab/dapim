@@ -341,7 +341,7 @@
   }
   function cardHTML(p) {
     var cs = callsOf(p.client_id), cur = st.call ? callById(st.call) : null, s = cur ? cur.status : '', i = st.nav.indexOf(p.client_id);
-    var facts = [['תרומות קודמות', p.past], ['שם במאגר', p.db_name], ['קבוצות וואטסאפ', p.wa_groups], ['מופיע במאגרים', p.sources], ['ניסה לתרום', p.tried], ['הערה', p.note]]
+    var facts = [['תרומות קודמות', p.past], ['שם במאגר', p.db_name], ['קבוצות וואטסאפ', p.wa_groups], ['מופיע במאגרים', p.sources], ['ניסה לתרום', p.tried], ['הערות', p.note]]
       .filter(function (f) { return f[1]; });
     var hist = cs.filter(function (c) { return !cur || c.client_id !== cur.client_id; }).reverse();
     var h = '<div class="band"><span class="av">' + (p.name ? esc(initials(p.name)) : icon('call')) + '</span>' +
@@ -552,7 +552,7 @@
     mdl(MSG.personEdit,
       '<div class="f2"><div class="fld"><span>שם</span><input type="hidden" id="p-donor" value="' + esc(d ? d.client_id : '') + '"><div id="d-box">' + donorBoxHTML(d, p.name) + '</div></div>' +
       '<label class="fld"><span>טלפון *</span><input class="inp" id="p-phone" inputmode="tel" dir="ltr" value="' + esc(p.phone || '') + '"></label></div>' +
-      '<label class="fld"><span>הערה</span><input class="inp" id="p-note" value="' + esc(p.note || '') + '"></label>' +
+      '<label class="fld"><span>הערות</span><input class="inp" id="p-note" value="' + esc(p.note || '') + '"></label>' +
       // השגריר — רק לשגריר מנהל, כמו איש הקשר בתכנית: נלקח מהכרטיס כברירה, ונשמר באיש בלבד — הכרטיס אינו משתנה
       (st.admin ? '<label class="fld"><span>שגריר</span><select class="inp" id="p-amb"><option value="">— ללא —</option>' +
         st.ambs.concat(p.amb && st.ambs.indexOf(p.amb) < 0 ? [p.amb] : []).map(function (a) { return '<option' + (p.amb === a ? ' selected' : '') + '>' + esc(a) + '</option>'; }).join('') + '</select></label>' : ''),

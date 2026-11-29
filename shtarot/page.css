@@ -99,10 +99,16 @@ textarea.inp{resize:vertical;min-height:84px}
 @media (min-width:860px){.win{padding:24px}.win-in{height:auto;max-height:calc(100dvh - 48px);border-radius:22px;box-shadow:var(--shadow)}}
 .band{display:flex;align-items:center;gap:12px;background:var(--brand-fill);color:var(--on-brand);padding:16px}
 .band .av{width:46px;height:46px;border-radius:50%;background:#fff;color:#125a60;font-size:16px}
-.who{flex:1;min-width:0}
-.who h3{font-size:20px;font-weight:800;line-height:1.15}
-.who span{display:inline-block;margin-top:5px;background:rgba(255,255,255,.16);border-radius:14px;padding:1px 10px;font-size:13px}
-.acts{display:flex;gap:6px;flex:none}
+/* כרטיס האיש — «כרטיס איש קשר», כמו בכרטיסים שבאפליקציה: ✕ בפינה, העיגול והשם במרכז, שורה קטנה ופעולות אחידות עם תווית */
+.band.cb{flex-direction:column;gap:0;text-align:center;position:relative;padding:16px 16px 18px}
+.cb-x{position:absolute;top:12px;inset-inline-end:12px;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.16);color:inherit;cursor:pointer;display:grid;place-items:center}
+.band.cb .av{width:68px;height:68px;font-size:22px;font-weight:800;display:grid;place-items:center}
+.cb-name{margin-top:10px;padding-inline:44px;font-size:22px;font-weight:800;line-height:1.15;text-wrap:balance}
+.cb-sub{margin-top:6px;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;font-size:13px}
+.cb-sub > *{background:rgba(255,255,255,.14);border-radius:14px;padding:1px 10px;font-variant-numeric:tabular-nums}
+.cb-acts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;width:100%;max-width:396px;margin-top:14px}
+.cb-act{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 0 6px;border:0;border-radius:12px;background:rgba(255,255,255,.14);color:inherit;font:inherit;font-size:13px;font-weight:650;text-decoration:none;cursor:pointer}
+.cb-act .ico{width:21px;height:21px}
 .ib{width:38px;height:38px;border:0;border-radius:12px;background:rgba(255,255,255,.16);color:inherit;cursor:pointer;display:grid;place-items:center;text-decoration:none}
 .body{padding:16px}
 .facts{display:grid;gap:6px;background:var(--card-2);border:1px solid var(--border-2);border-radius:14px;padding:12px;margin-bottom:16px}

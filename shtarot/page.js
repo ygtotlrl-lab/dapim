@@ -1,3 +1,5 @@
+// טקסט חופשי עם הדגשה וקו תחתון — המודול של הליבה, מהאפליקציה עצמה (אותו מקור לשניהם)
+import { richHTML, richShow } from '/gius/core/rich.js';
 // dapim/shtarot/page.js — דף השגרירים של השטרות (גיוס).
 // הדף אינו נושא מפתח למסד: כל קריאה וכתיבה עוברות בשער g-gate, והקוד האישי שבקישור (אחרי #) נבדק שם בכל בקשה.
 // עובד ברשת בלבד, ואינו שומר דבר במכשיר — מלבד מזהה הלשונית, לזמן שהיא פתוחה, כדי שרענון לא ינעל את האיש מפני עצמו.
@@ -186,7 +188,7 @@
         day = d;
         return hd + '<div class="w-row"><button class="w-main" data-act="open" data-id="' + esc(p.client_id) + '">' +
           (give ? '<b class="w-amt">' + (c.amount != null ? ils(c.amount) : '—') + '</b>' : '') +
-          '<span class="w-who"><b>' + esc(p.name || NO_NAME) + '</b><small>' + esc([c.ambassador, c.note].filter(Boolean).join(' · ')) + '</small></span>' +
+          '<span class="w-who"><b>' + esc(p.name || NO_NAME) + '</b><small>' + [esc(c.ambassador || ''), c.note ? richShow(c.note) : ''].filter(Boolean).join(' · ') + '</small></span>' +
           (give && c.method ? '<small class="w-m">' + esc(c.method) + '</small>' : '') + '</button>' +
           '<button class="btn soft sm" data-act="next" data-id="' + esc(c.client_id) + '">' + icon('check') + 'סמן כ' + part[1] + '</button></div>';
       }).join('');
@@ -370,7 +372,7 @@
           return '<button type="button" class="o' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="method" data-v="' + esc(m) + '">' + esc(m) + '</button>';
         }).join('') + '</div></div></div>' +
       '<label class="fld" id="when-box"' + (s === 'cb' ? '' : ' hidden') + '><span>מתי לחזור</span><input class="inp" type="datetime-local" id="when" value="' + esc(cur ? localInput(cur.callback_at) : '') + '"></label>' +
-      '<label class="fld"><span>סיכום השיחה</span><textarea class="inp" id="note" rows="3" placeholder="מה נאמר, מה הוסכם…">' + esc(cur ? cur.note || '' : '') + '</textarea></label>' +
+      '<label class="fld"><span>סיכום השיחה</span>' + richHTML('note', cur ? cur.note : '', { cls: 'inp', ph: 'מה נאמר, מה הוסכם…' }) + '</label>' +
       '<button class="btn save" data-act="save">' + (cur ? 'עדכון השיחה' : 'שמירת השיחה') + '</button></div>';
     if (hist.length) {
       h += '<div class="sec">שיחות קודמות<span class="cnt">' + hist.length + '</span></div><div class="hist">' + hist.map(function (c) {
@@ -378,7 +380,7 @@
         return '<div class="h"><button class="ib h-edit" data-act="c-edit" data-id="' + esc(c.client_id) + '" aria-label="עריכת השיחה" title="עריכת השיחה">' + icon('edit') + '</button><div><span class="badge ' + d.cls + '">' + esc(d.l) + '</span> <small>' + esc(whenShow(Date.parse(c.call_at))) + ' · ' + esc(c.ambassador) + '</small></div>' +
           ((c.amount != null || c.method) ? '<div><b>' + (c.amount != null ? ils(c.amount) : '') + '</b> ' + esc(c.method || '') + '</div>' : '') +
           (c.status === 'cb' && c.callback_at ? '<div><small>לחזור ב-' + esc(whenShow(Date.parse(c.callback_at))) + '</small></div>' : '') +
-          (c.note ? '<div class="hn">' + esc(c.note) + '</div>' : '') + '</div>';
+          (c.note ? '<div class="hn">' + richShow(c.note) + '</div>' : '') + '</div>';
       }).join('') + '</div>';
     }
     return h + '<div class="nav"><button class="btn ghost" data-act="step" data-d="-1"' + (i > 0 ? '' : ' disabled') + '>' + icon('prev') + 'הקודם</button>' +
@@ -627,7 +629,7 @@
           return '<button type="button" class="o' + (on ? ' on' : '') + '" role="radio" aria-checked="' + on + '" data-act="c-method" data-v="' + esc(m) + '">' + esc(m) + '</button>';
         }).join('') + '</div></div></div>' +
       '<label class="fld" id="c-when-box"' + (c.status === 'cb' ? '' : ' hidden') + '><span>מתי לחזור</span><input class="inp" type="datetime-local" id="c-when" value="' + esc(localInput(c.callback_at)) + '"></label>' +
-      '<label class="fld"><span>סיכום השיחה</span><textarea class="inp" id="c-note" rows="3">' + esc(c.note || '') + '</textarea></label>',
+      '<label class="fld"><span>סיכום השיחה</span>' + richHTML('c-note', c.note, { cls: 'inp' }) + '</label>',
       '<button class="btn ghost" data-act="m-close">ביטול</button><button class="btn danger" data-act="c-del" data-id="' + esc(c.client_id) + '">מחיקה</button>' +
       '<button class="btn" data-act="c-save" data-id="' + esc(c.client_id) + '">שמירה</button>');
   }

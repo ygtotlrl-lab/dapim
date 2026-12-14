@@ -67,6 +67,10 @@ button.ba-r.on{background:var(--brand-soft);color:var(--brand-ink)}
 .inp{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px 12px;font-size:16px;min-width:0}
 .inp:focus{outline:2px solid var(--brand-fill);outline-offset:1px}
 textarea.inp{resize:vertical;min-height:84px}
+/* טקסט חופשי עם הדגשה וקו תחתון — /gius/core/rich.js */
+.rich.inp{min-height:84px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;outline:none;height:auto}
+.rich:empty::before{content:attr(data-ph);color:var(--text-3);pointer-events:none}
+.rich b{font-weight:700}
 .search{border-width:2px;border-color:var(--brand-soft)}
 .tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .seg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--border-2);border-radius:14px;padding:3px;gap:3px;flex:2 1 16rem;min-width:0}

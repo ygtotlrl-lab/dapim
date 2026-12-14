@@ -44,17 +44,16 @@ import { richHTML, richShow } from '/gius/core/rich.js';
     needPhone: 'נא למלא טלפון',
     saved: 'נשמר',
     saveNet: 'אין חיבור — לא נשמר',
-    dup: 'כפילות',
-    dupPre: 'כבר ברשימה: ',
-    dupQ: '. לשמור בכל זאת?',
+    dupPre: 'לשמור בכל זאת? כבר ברשימה: ',
+    dupQ: '.',
     save: 'שמירה',
     del: 'מחיקה',
-    delPerson: 'למחוק את האיש מרשימת השטרות? השיחות שלו יימחקו איתו. המחיקה רכה וניתנת לשחזור במסד.',
+    delPerson: 'למחוק את האיש מרשימת השטרות? השיחות שלו יימחקו איתו.',
     delFail: 'המחיקה נכשלה — נסו שוב',
     deleted: 'נמחק',
     delNet: 'אין חיבור — לא נמחק',
     callEdit: 'עריכת שיחה',
-    delCall: 'למחוק את השיחה? המחיקה רכה וניתנת לשחזור במסד.',
+    delCall: 'למחוק את השיחה?',
     linkBroken: 'הקישור אינו שלם',
     linkBrokenHelp: 'נא לפתוח את הקישור האישי שקיבלתם.',
     linkDead: 'הקישור אינו בתוקף',
@@ -599,7 +598,7 @@ import { richHTML, richShow } from '/gius/core/rich.js';
       }, function () { busy(btn, false); toast(MSG.saveNet, true); });
     };
     if (!dup) return go();
-    sure(MSG.dup, MSG.dupPre + (dup.name || NO_NAME) + ' · ' + phoneShow(dup.phone) + MSG.dupQ, MSG.save).then(function (y) { if (y) go(); });
+    sure(MSG.save, MSG.dupPre + (dup.name || NO_NAME) + ' · ' + phoneShow(dup.phone) + MSG.dupQ, MSG.save).then(function (y) { if (y) go(); });
   }
   function delPerson() {
     var p = personById(st.open); if (!p) return;

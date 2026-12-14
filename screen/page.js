@@ -10,9 +10,6 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   var GATE = 'https://bwlsogunthyqwklzkrrd.supabase.co/functions/v1/gr-gate?forceFunctionRegion=eu-west-2';
   var POLL_MS = 5 * 60 * 1000, RETRY_MS = 30 * 1000, TICK_MS = 15 * 1000;
   var MSG = { bad: 'הקישור אינו בתוקף', net: 'אין חיבור — מנסים שוב' };
-  // הקו המעוטר שמעל הכותרת — זהב, ובאמצעו יהלום
-  var ORN = '<svg class="orn" viewBox="0 0 473 22" aria-hidden="true"><path d="M0 11h206M267 11h206" stroke="currentColor" stroke-width="2"/>' +
-    '<path d="M236.5 2l9 9-9 9-9-9z" fill="currentColor"/><circle cx="216" cy="11" r="3" fill="currentColor"/><circle cx="257" cy="11" r="3" fill="currentColor"/></svg>';
   var code = decodeURIComponent((location.hash || '').slice(1));
   var data = null, idx = 0, bIdx = 0, slideT = 0, pollT = 0, busy = false;
   var $ = function (id) { return document.getElementById(id); };
@@ -43,8 +40,7 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   }
   function slideHTML(head, name) {
     var line = String(head || '').trim().replace(/:$/, '');
-    return '<div class="fade">' + ORN + '</div>' +
-      '<p class="head fade">' + esc(data.cfg.title) + '\n' + esc('מוקדשת היום, ' + hebDay(data.day) + ',') + (line ? '\n' + esc(line) + ':' : '') + '</p>' +
+    return '<p class="head fade">' + esc(data.cfg.title) + '\n' + esc('מוקדשת היום, ' + hebDay(data.day) + ',') + (line ? '\n' + esc(line) + ':' : '') + '</p>' +
       '<p class="name fade">' + esc(name) + '</p>';
   }
   function show() {
@@ -57,7 +53,7 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
       bIdx = bIdx % data.vip.length;
       b.innerHTML = slideHTML(data.cfg.board, data.vip[bIdx++]);
     } else {
-      b.innerHTML = '<div class="fade">' + ORN + '</div><p class="head fade">' + esc(data.cfg.title) + '</p>';
+      b.innerHTML = '<p class="head fade">' + esc(data.cfg.title) + '</p>';
     }
     shrink();
   }
@@ -65,7 +61,7 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   function shrink() {
     var n = document.querySelector('.name');
     if (!n) return;
-    var port = $('scr').classList.contains('port'), size = port ? 238 : 190;
+    var port = $('scr').classList.contains('port'), size = port ? 238 : 170;
     n.style.fontSize = size + 'px';
     while (size > 60 && (n.scrollHeight > n.clientHeight + 2 || n.scrollWidth > n.clientWidth + 2)) { size -= 8; n.style.fontSize = size + 'px'; }
   }

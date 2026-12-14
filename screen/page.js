@@ -40,10 +40,13 @@ import { hebrewDate } from '/gius-rag/core/hebrew.js';
   }
 
   // ── השקופיות של הרגע ──
+  // מה במסך עכשיו — שקופית עם שעות משתלטת על המסך בשעות שלה (וכמה כאלה באותה שעה — מתחלפות ביניהן);
+  // ובלעדיה — כל שקופיות «כל היום» בסבב
   function now() {
     if (!data) return [];
     var hm = jlm().hm;
-    return data.slides.filter(function (s) { return s.all_day || (s.from <= hm && hm < s.to); });
+    var timed = data.slides.filter(function (s) { return !s.all_day && s.from <= hm && hm < s.to; });
+    return timed.length ? timed : data.slides.filter(function (s) { return s.all_day; });
   }
   function show() {
     var list = now(), st = $('stage');

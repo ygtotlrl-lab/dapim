@@ -189,7 +189,7 @@
         if(!FILES[k]||files[k]) continue;
         var file=FILES[k], ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';
         var path='enroll/'+YEAR+'/'+id+'/'+k+'.'+ext;
-        var r=await fetch(A.url+'/functions/v1/hr-gate?a=put&p='+encodeURIComponent(path),{method:'POST',headers:hdrs({'Content-Type':file.type||'application/octet-stream'}),body:file});
+        var r=await fetch(A.gate+'&a=put&p='+encodeURIComponent(path),{method:'POST',headers:hdrs({'Content-Type':file.type||'application/octet-stream'}),body:file});
         if(!r.ok) throw new Error('upload '+r.status);
         files[k]={path:path,name:file.name};
       }
@@ -202,7 +202,7 @@
       if(IDF&&IDKIND==='pp') data._idtype='דרכון';
       if(SUNSET) data._sunset='נולד אחרי השקיעה';
       var row={client_id:id,school_year:YEAR,data:data,files:files,updated_at:Date.now()};
-      var r2=await fetch(A.url+'/functions/v1/hr-gate',{method:'POST',body:JSON.stringify({action:'submit',form:'enroll',row:row})});
+      var r2=await fetch(A.gate,{method:'POST',body:JSON.stringify({action:'submit',form:'enroll',row:row})});
       if(!r2.ok) throw new Error('insert '+r2.status);
       if(IDF) FormGate.drop();
       done(id,data,files);
@@ -266,7 +266,7 @@
       FILES[fk]=file;
       var ext=(file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,5)||'bin';
       var path='enroll/'+YEAR+'/'+RID+'/'+fk+'-'+Date.now()+'.'+ext;
-      var r=await fetch(A.url+'/functions/v1/hr-gate?a=put&p='+encodeURIComponent(path),{method:'POST',headers:hdrs({'Content-Type':file.type||'application/octet-stream'}),body:file});
+      var r=await fetch(A.gate+'&a=put&p='+encodeURIComponent(path),{method:'POST',headers:hdrs({'Content-Type':file.type||'application/octet-stream'}),body:file});
       if(!r.ok) throw new Error('upload '+r.status);
       UP[fk]={path:path,name:label||file.name}; FormGate.save();
     }catch(e){console.warn('[enroll] ההעלאה נכשלה',e);toast('העלאת הקובץ נכשלה — נא לנסות שוב',true);if(nm)nm.textContent='';FILES[fk]=null;}

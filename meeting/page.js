@@ -23,7 +23,7 @@
   function dayLabel(iso){var d=noon(iso),h=heb(d);return 'יום '+DOW[d.getDay()]+', '+gem(h.d)+' '+h.m+' '+gem(h.y%1000);}
   function toast(msg,bad){var t=$('toast');t.textContent=msg;t.className='toast on'+(bad?' bad':'');clearTimeout(toast._t);toast._t=setTimeout(function(){t.className='toast'+(bad?' bad':'');},2600);}
   function api(body){
-    return fetch(A.url+'/functions/v1/hr-gate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    return fetch(A.gate,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
       .then(function(r){return r.json().catch(function(){return {error:'bad'};});}).catch(function(){return {error:'net'};});
   }
 
@@ -66,7 +66,7 @@
   var PV=null;
   function previewStaff(){
     if(PV) return Promise.resolve(PV);
-    return fetch(A.url+'/functions/v1/hr-gate',{method:'POST',body:JSON.stringify({action:'cfg',key:'contacts'})})
+    return fetch(A.gate,{method:'POST',body:JSON.stringify({action:'cfg',key:'contacts'})})
       .then(function(r){return r.json();}).then(function(rows){
         var v=JSON.parse(rows[0].value), cls=[], mg=[], re=/ראש הישיבה|משגיח ראשי|מנהל הלימודים/;
         (v.groups||[]).forEach(function(g){(g.rows||[]).forEach(function(x){

@@ -3,7 +3,7 @@
 // עובד ברשת בלבד, ואינו שומר דבר במכשיר — מלבד מזהה הלשונית, לזמן שהיא פתוחה, כדי שרענון לא ינעל את האיש מפני עצמו.
 (function () {
   'use strict';
-  var GATE = 'https://zrftjkghhjhqzopvdzou.supabase.co/functions/v1/g-gate';
+  var GATE = 'https://zrftjkghhjhqzopvdzou.supabase.co/functions/v1/g-gate?forceFunctionRegion=eu-central-1';
   var RETRY_MS = 2 * 60 * 60 * 1000, BEAT_MS = 60 * 1000, POLL_MS = 30 * 1000, PAGE = 60;
   var STATUS = {
     na: { l: 'לא ענה', cls: '' }, wrong: { l: 'מספר שגוי', cls: '' }, yes: { l: 'תרם', cls: 'ok' }, pl: { l: 'התחייב', cls: 'gold' },

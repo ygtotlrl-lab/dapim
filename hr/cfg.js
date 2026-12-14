@@ -2,6 +2,6 @@
 // גוף בלי כותרת סוג — בלי בקשת OPTIONS מקדימה. המפתח של ההגדרה — data-key שעל תג הסקריפט.
 self.FORM_CFG = (function (k) {
   var A = self.APP && self.APP.supabase; if (!A) return null;
-  return fetch(A.url + '/functions/v1/hr-gate', { method: 'POST', body: JSON.stringify({ action: 'cfg', key: k }) })
+  return fetch(A.gate, { method: 'POST', body: JSON.stringify({ action: 'cfg', key: k }) })
     .then(function (r) { if (!r.ok) throw new Error('settings ' + r.status); return r.json(); });
 })(document.currentScript.getAttribute('data-key'));

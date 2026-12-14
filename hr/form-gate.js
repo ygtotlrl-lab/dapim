@@ -55,7 +55,7 @@
     var key = null, timer = null, opened = false;
     var $ = function (id) { return document.getElementById(id); };
     function api(body) {
-      return fetch(o.A.url + '/functions/v1/hr-gate', {
+      return fetch(o.A.gate, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body)
       }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });

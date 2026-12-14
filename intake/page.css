@@ -25,6 +25,11 @@ textarea.in{min-height:84px;resize:vertical}
 .rich.in{min-height:84px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;height:auto}
 .rich:empty::before{content:attr(data-ph);color:#8a93a3;pointer-events:none}
 .rich b{font-weight:700}
+.rich-box{position:relative}
+.rich-bar{position:absolute;inset-inline-end:0;bottom:calc(100% + 4px);display:none;gap:4px;z-index:2}
+.rich-box:focus-within .rich-bar{display:flex}
+.rich-cmd{width:30px;height:28px;padding:0;border:1px solid #d6dbe3;border-radius:8px;background:#fff;color:#1e2633;font:inherit;font-size:15px;line-height:1;cursor:pointer}
+.rich-cmd.on{background:#eef2f6;border-color:#6b7486}
 .in[dir=ltr]{text-align:right}
 .f.err .in,.f.err .chips,.f.err .up,.f.err .pick{border-color:var(--bad)}
 .f .msg{display:none;color:var(--bad);font-size:12.5px;font-weight:700}

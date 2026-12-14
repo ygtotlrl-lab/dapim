@@ -3,7 +3,7 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
 // dapim/screen/page.js — מסך התצוגה של גיוס רמת אביב ג׳ («יש קונה עולמו»), בעיצוב של הלקוח.
 // הדף אינו נושא מפתח למסד: הכל בשער gr-gate, והקוד שבקישור (אחרי #) נבדק שם בכל בקשה.
 // השער מחזיר את היום — השקופיות (אירועים מהכרטיסים, ימי נישואין והקדשות, כל אחת עם שעותיה), «לזכות השותפים» וההגדרות;
-// בכל שקופית: «הפעילות במרכז החסד / מוקדשת היום, <היום העברי>, / <הנוסח>:» והשם. שקופית עם שעות משתלטת על המסך בשעותיה,
+// בכל שקופית: שתי שורות קבועות מההגדרות («הפעילות במרכז החסד» · «מוקדשת היום, {תאריך},» — {תאריך} הוא היום העברי), הנוסח של האירוע ונקודתיים, והשם. שקופית עם שעות משתלטת על המסך בשעותיה,
 // ובלעדיה — «כל היום» בסבב; ובלי אף אחת — «לזכות השותפים» ושם מתחלף. מתרענן כל חמש דקות ועובר יום בחצות; אינו שומר דבר במכשיר.
 (function () {
   'use strict';
@@ -40,7 +40,8 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   }
   function slideHTML(head, name) {
     var line = String(head || '').trim().replace(/:$/, '');
-    return '<p class="head fade">' + esc(data.cfg.title) + '\n' + esc('מוקדשת היום, ' + hebDay(data.day) + ',') + (line ? '\n' + esc(line) + ':' : '') + '</p>' +
+    return '<p class="head fade">' + [data.cfg.title, data.cfg.sub.replace('{תאריך}', hebDay(data.day)), line ? line + ':' : '']
+      .filter(function (x) { return x.trim(); }).map(esc).join('\n') + '</p>' +
       '<p class="name fade">' + esc(name) + '</p>';
   }
   function show() {

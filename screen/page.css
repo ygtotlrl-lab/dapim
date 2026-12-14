@@ -1,0 +1,61 @@
+/* dapim/screen — מסך התצוגה של גיוס רמת אביב ג׳ («יש קונה עולמו»); בצבעי האפליקציה («כחול הספר»), לרוחב או לאורך — מההגדרות. */
+@font-face{font-family:Heebo;font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/heebo-hebrew.woff2) format("woff2");unicode-range:U+0307-0308,U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F}
+@font-face{font-family:Heebo;font-style:normal;font-weight:100 900;font-display:swap;src:url(../fonts/heebo-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{
+  --brand-fill:#0b55a6; --brand-deep:#073a73; --brand-ink:#0a4687; --brand-soft:#e5e6f2;
+  --slate:#7a82a0; --slate-soft:#ebecf4; --gold:#d9a521; --gold-soft:#f7ecc9;
+  --text:#1c2433; --text-2:#4c5669; --on-brand:#ffffff; --bg:#f3f5fa; --card:#ffffff;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--brand-deep);color:var(--text);font-family:Heebo,sans-serif;overflow:hidden;cursor:none}
+h1,h2,p{margin:0}
+/* המידות — יחסיות לצלע הקצרה של המסך, כך שאותו דף מתאים לטלוויזיה, למסך מחשב ולטאבלט */
+.scr{--u:min(1vw,1vh);height:100vh;height:100dvh;display:grid;gap:calc(var(--u)*2.4);padding:calc(var(--u)*3);
+  background:var(--brand-fill);background:radial-gradient(120% 90% at 50% 0%,#1767bd 0%,var(--brand-fill) 45%,var(--brand-deep) 100%)}
+.scr.land{grid-template-rows:auto 1fr auto}
+.scr.port{grid-template-rows:auto 1fr auto;--u:min(1.25vw,.8vh)}
+/* הראש — הסמל והשם בצד אחד, השעה והתאריכים בצד השני */
+.s-top{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*3);color:var(--on-brand)}
+.s-brand{display:flex;align-items:center;gap:calc(var(--u)*2.2);min-width:0}
+.s-logo{flex:none;width:calc(var(--u)*11);height:calc(var(--u)*11);border-radius:calc(var(--u)*2.4);background:#fff;display:grid;place-items:center;overflow:hidden}
+.s-logo img{width:100%;height:100%;display:block}
+.s-brand b{font-size:calc(var(--u)*4.2);font-weight:800;line-height:1.1}
+.s-time{display:flex;flex-direction:column;align-items:flex-end;text-align:left;line-height:1.15}
+.s-time b{font-size:calc(var(--u)*8);font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:.02em;direction:ltr}
+.s-time span{font-size:calc(var(--u)*3.4);font-weight:700}
+.s-time small{font-size:calc(var(--u)*2.4);opacity:.8;direction:ltr;unicode-bidi:isolate}
+.port .s-top{flex-direction:column;align-items:center;text-align:center}
+.port .s-time{align-items:center}
+/* הבמה — השקופית של הרגע: הנוסח קטן מעל, השם גדול, והנקודות מתחת */
+.s-stage{min-height:0;display:grid;place-items:center;position:relative}
+.slide{width:100%;max-width:calc(var(--u)*150);height:100%;max-height:calc(var(--u)*60);border-radius:calc(var(--u)*4);background:var(--card);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*2.4);padding:calc(var(--u)*4) calc(var(--u)*6);text-align:center;
+  box-shadow:0 calc(var(--u)*2) calc(var(--u)*6) rgba(0,0,0,.25);border-top:calc(var(--u)*1.4) solid var(--gold);animation:in .9s ease both}
+.port .slide{max-height:none}
+.slide.k-yahrzeit{border-top-color:var(--slate)}
+.slide.k-ded{border-top-color:var(--brand-fill)}
+.slide .s-ic{width:calc(var(--u)*9);height:calc(var(--u)*9);color:var(--gold);fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.slide.k-yahrzeit .s-ic{color:var(--slate)}
+.slide.k-ded .s-ic{color:var(--brand-fill)}
+.slide h2{font-size:calc(var(--u)*5);font-weight:600;color:var(--brand-ink)}
+.slide p{font-size:calc(var(--u)*9);font-weight:800;line-height:1.15;color:var(--text);text-wrap:balance;overflow-wrap:anywhere}
+.slide.long p{font-size:calc(var(--u)*6.4)}
+.dots{position:absolute;bottom:calc(var(--u)*-1.6);display:flex;gap:calc(var(--u)*1.2)}
+.dots i{width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);border-radius:50%;background:rgba(255,255,255,.35)}
+.dots i.on{background:var(--gold)}
+/* בלי אירוע ברגע הזה — הסמל והשם במרכז */
+.idle{display:flex;flex-direction:column;align-items:center;gap:calc(var(--u)*3);color:var(--on-brand);text-align:center;animation:in .9s ease both}
+.idle .s-logo{width:calc(var(--u)*26);height:calc(var(--u)*26);border-radius:calc(var(--u)*5)}
+.idle b{font-size:calc(var(--u)*6);font-weight:800}
+/* «לזכות השותפים» — הכותרת והשם המתחלף, בזהב */
+.s-board{display:flex;align-items:center;justify-content:center;gap:calc(var(--u)*3);flex-wrap:wrap;min-height:calc(var(--u)*11);
+  padding:calc(var(--u)*1.6) calc(var(--u)*4);border-radius:calc(var(--u)*3);background:rgba(0,0,0,.22);color:var(--on-brand);text-align:center}
+.s-board span{font-size:calc(var(--u)*3.4);font-weight:600;opacity:.85}
+.s-board b{font-size:calc(var(--u)*5);font-weight:800;color:var(--gold);animation:in .8s ease both}
+.s-board:empty,.s-board.none{display:none}
+.msg{color:var(--on-brand);font-size:calc(var(--u)*4);text-align:center}
+.spin{width:calc(var(--u)*8);height:calc(var(--u)*8);border:calc(var(--u)*.8) solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot 1s linear infinite}
+@keyframes rot{to{transform:rotate(1turn)}}
+@keyframes in{from{opacity:0;transform:translateY(calc(var(--u)*1.5))}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide,.idle,.s-board b{animation:none}.spin{animation-duration:3s}}

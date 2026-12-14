@@ -1,3 +1,5 @@
+// טקסט חופשי עם הדגשה וקו תחתון — המודול של הליבה, מהאפליקציה עצמה
+import { richHTML, richShow } from '/hanhala-ruchanit/core/rich.js';
 // dapim/intake/page.js — קבלה לישיבה (הנהלה רוחנית)
 (function(){
   var A = self.APP && self.APP.supabase;
@@ -47,7 +49,7 @@
         '<details><summary>אפשרות אחרת</summary><div>'+f.options.slice(1).map(function(o){return '<button type="button" data-v="'+esc(o)+'">'+esc(o)+'</button>';}).join('')+'</div></details></div>';
     }
     else if(f.type==='select') body='<div class="chips" data-chips="'+f.id+'">'+(f.options||[]).map(function(o){return '<button type="button" data-v="'+esc(o)+'">'+esc(o)+'</button>';}).join('')+'</div>';
-    else if(f.type==='textarea') body='<textarea class="in" data-id="'+f.id+'"></textarea>';
+    else if(f.type==='textarea') body=richHTML('','',{cls:'in',label:f.label,attrs:'data-id="'+f.id+'"'});
     else if(f.type==='hebdate') body='<button type="button" class="pick" data-hpick="'+f.id+'"><span class="e">בחירה</span>'+IC.cal+'</button>';
     else if(f.type==='gdate') body='<label class="pick"><span class="e" data-gshow="'+f.id+'">בחירה</span>'+IC.cal+'<input type="date" data-id="'+f.id+'" max="'+new Date().toISOString().slice(0,10)+'"></label>';
     else if(f.type==='file') body='<div class="up-pick"><label class="up">＋ העלאת קובץ<input type="file" accept="image/*,application/pdf" data-file="'+f.id+'"></label>'+
@@ -109,7 +111,7 @@
             (it.fields||[]).filter(function(f){return f.type!=='section';}).map(fieldHTML).join('')+'</div>';
         }).join('')+'</section>';
     }
-    if(CFG.privacy) html+='<p class="priv">'+esc(CFG.privacy)+'</p>';
+    if(CFG.privacy) html+='<p class="priv">'+richShow(CFG.privacy)+'</p>';
     html+='<button class="btn" id="send" type="button">שליחת הטופס</button>'+(IDF?FormGate.savedNote()+'</div>':'')+'<div class="foot">יחי אדוננו מורנו ורבינו מלך המשיח לעולם ועד</div>';
     $('main').innerHTML=html;
     document.querySelectorAll('[data-sig]').forEach(sigInit);
@@ -277,7 +279,7 @@
         if(f.type==='signature') return '<tr><th>'+esc(f.label)+'</th><td>'+(SIGS[f.id]?'<img class="sg" src="'+SIGS[f.id]+'" alt="">':'')+'</td></tr>';
         var v=f.type==='file'?(files[f.id]?files[f.id].name:''):(data[f.id]||'');
         if(f.type==='hebdate'&&data._sunset) v+=' ('+data._sunset+')';
-        return '<tr><th>'+esc(f.label)+'</th><td>'+esc(v)+'</td></tr>';
+        return '<tr><th>'+esc(f.label)+'</th><td>'+richShow(v)+'</td></tr>';
       }
       (CFG.fields||[]).forEach(function(f){ rows+=f.type==='section'?'<tr class="sh"><th colspan="2">'+esc(f.label)+'</th></tr>':row(f); });
       if((CFG.items||[]).length){

@@ -1,3 +1,5 @@
+// טקסט חופשי עם הדגשה וקו תחתון — המודול של הליבה, מהאפליקציה עצמה
+import { richHTML, richShow } from '/hanhala-ruchanit/core/rich.js';
 // dapim/enroll/page.js — טופס הרישום (הנהלה רוחנית)
 (function(){
   var A = self.APP && self.APP.supabase;
@@ -67,7 +69,7 @@
     var req=f.req?' <span class="q">*</span>':'', help=f.help?'<small>'+esc(f.help)+'</small>':'';
     var head='<span class="t">'+esc(f.label)+req+'</span>'+help, body='';
     if(f.type==='select') body='<div class="chips" data-chips="'+f.id+'">'+(f.options||[]).map(function(o){return '<button type="button" data-v="'+esc(o)+'">'+esc(o)+'</button>';}).join('')+'</div>';
-    else if(f.type==='textarea') body='<textarea class="in" data-id="'+f.id+'"></textarea>';
+    else if(f.type==='textarea') body=richHTML('','',{cls:'in',label:f.label,attrs:'data-id="'+f.id+'"'});
     else if(f.type==='hebdate') body='<button type="button" class="pick" data-hpick="'+f.id+'"><span class="e">בחירה</span>'+IC.cal+'</button>';
     else if(f.type==='gdate') body='<label class="pick"><span class="e" data-gshow="'+f.id+'">בחירה</span>'+IC.cal+'<input type="date" data-id="'+f.id+'" max="'+new Date().toISOString().slice(0,10)+'"></label>';
     else if(f.type==='file') body='<div class="up-pick"><label class="up">＋ העלאת קובץ<input type="file" accept="image/*,application/pdf" data-file="'+f.id+'"></label>'+
@@ -97,7 +99,7 @@
       html+=fieldHTML(f);
     });
     if(open) html+='</section>';
-    if(CFG.privacy) html+='<p class="priv">'+esc(CFG.privacy)+'</p>';
+    if(CFG.privacy) html+='<p class="priv">'+richShow(CFG.privacy)+'</p>';
     html+='<button class="btn" id="send" type="button">שליחת הטופס</button>'+(IDF?FormGate.savedNote()+'</div>':'')+'<div class="foot">יחי אדוננו מורנו ורבינו מלך המשיח לעולם ועד</div>';
     $('main').innerHTML=html;
     yearLine(); carWire((CFG.images||[]).length,CFG.interval||4);
@@ -232,7 +234,7 @@
         if(f.type==='section'){rows+='<tr class="sh"><th colspan="2">'+esc(f.label)+'</th></tr>';return;}
         var v=f.type==='file'?(files[f.id]?files[f.id].name:''):(data[f.id]||'');
         if(f.type==='hebdate'&&data._sunset) v+=' ('+data._sunset+')';
-        rows+='<tr><th>'+esc(f.label)+'</th><td>'+esc(v)+'</td></tr>';
+        rows+='<tr><th>'+esc(f.label)+'</th><td>'+richShow(v)+'</td></tr>';
       });
       var c=$('copy');
       c.innerHTML='<div class="hd"><img src="../hr/logo-white.png" alt=""><div><h1>טופס רישום</h1><div>ישיבת תומכי תמימים ראשון לציון</div></div></div>'+

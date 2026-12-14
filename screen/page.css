@@ -35,6 +35,7 @@ h1,h2,p{margin:0}
 .port .slide{max-height:none}
 .slide.k-yahrzeit{border-top-color:var(--slate)}
 .slide.k-ded{border-top-color:var(--brand-fill)}
+.slide.k-wed .s-ic{color:var(--gold)}
 .slide .s-ic{width:calc(var(--u)*9);height:calc(var(--u)*9);color:var(--gold);fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .slide.k-yahrzeit .s-ic{color:var(--slate)}
 .slide.k-ded .s-ic{color:var(--brand-fill)}

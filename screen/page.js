@@ -16,6 +16,7 @@ import { hebrewDate } from '/gius-rag/core/hebrew.js';
     family: '<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
     yahrzeit: '<path d="M9 21h6M10 21V10h4v11"/><path d="M12 7.5c1.3-1 1.3-2.6 0-4.5-1.3 1.9-1.3 3.5 0 4.5z"/>',
     other: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+    wed: '<circle cx="9" cy="14" r="5"/><circle cx="15" cy="14" r="5"/><path d="M13.5 6.5l1.5-2.5 1.5 2.5z"/>',
     ded: '<path d="M5 4h11l3 3v13H5z"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/>'
   };
   var code = decodeURIComponent((location.hash || '').slice(1));

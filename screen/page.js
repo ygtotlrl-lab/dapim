@@ -5,7 +5,7 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
 // השער מחזיר את היום — השקופיות (אירועים מהכרטיסים, ימי נישואין והקדשות, כל אחת עם שעותיה), «לזכות השותפים» וההגדרות;
 // בכל שקופית: שתי שורות קבועות מההגדרות («הפעילות במרכז החסד» · «מוקדשת היום, {תאריך},» — {תאריך} הוא היום העברי), הנוסח של האירוע ונקודתיים, והשם. שקופית עם שעות משתלטת על המסך בשעותיה,
 // ובלעדיה — «כל היום» בסבב; ובלי אף אחת — «לזכות השותפים» ושם מתחלף. מתרענן כל חמש דקות ועובר יום בחצות; אינו שומר דבר במכשיר.
-// מסך מלא — בלחיצה אחת אחרי הפתיחה (הדפדפן אינו מתיר אחרת), וכפתור בתחתית מזמין אותה.
+// מסך מלא — בדפדפן עצמו: F11, או כרום במצב קיוסק (`--kiosk`) במחשב שמציג את המסך.
 (function () {
   'use strict';
   var GATE = 'https://bwlsogunthyqwklzkrrd.supabase.co/functions/v1/gr-gate?forceFunctionRegion=eu-west-2';
@@ -104,14 +104,9 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   // יום חדש — טעינה מחדש בחצות
   function tick() { if (data && data.day !== jlm().day) load(); }
 
-  // המסך דולק כל הזמן — נעילת מסך פעילה כשהדפדפן מאפשר; ומסך מלא — הדפדפן מתיר אותו רק אחרי לחיצה,
-  // ולכן כפתור «לחצו להצגה במסך מלא» בתחתית, כל עוד המסך אינו מלא (ולחיצה בכל מקום עושה אותו דבר)
+  // המסך דולק כל הזמן — נעילת מסך פעילה כשהדפדפן מאפשר
   function wake() { if (navigator.wakeLock) navigator.wakeLock.request('screen').catch(function () { }); }
-  var canFull = !!document.documentElement.requestFullscreen && document.fullscreenEnabled !== false;
-  function fsBtn() { $('fs').hidden = !canFull || !!document.fullscreenElement; }
   document.addEventListener('visibilitychange', function () { if (!document.hidden) { wake(); load(); } });
-  document.addEventListener('click', function () { if (canFull && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () { }); });
-  document.addEventListener('fullscreenchange', fsBtn);
   window.addEventListener('hashchange', function () { location.reload(); });
   window.addEventListener('resize', fit);
   // הסמן — גלוי כשמזיזים את העכבר, ונעלם אחרי שלוש שניות בלי תנועה
@@ -120,6 +115,6 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   document.addEventListener('mousemove', awake);
   awake();
 
-  fit(); fsBtn(); setInterval(tick, TICK_MS);
+  fit(); setInterval(tick, TICK_MS);
   wake(); load();
 })();

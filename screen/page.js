@@ -9,7 +9,8 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
 (function () {
   'use strict';
   var GATE = 'https://bwlsogunthyqwklzkrrd.supabase.co/functions/v1/gr-gate?forceFunctionRegion=eu-west-2';
-  var POLL_MS = 5 * 60 * 1000, RETRY_MS = 30 * 1000, TICK_MS = 15 * 1000;
+  var POLL_MS = 5 * 60 * 1000, RETRY_MS = 30 * 1000, TICK_MS = 15 * 1000, IDLE_MS = 3000;
+  var shown = '';
   var MSG = { bad: 'הקישור אינו בתוקף', net: 'אין חיבור — מנסים שוב' };
   var code = decodeURIComponent((location.hash || '').slice(1));
   var data = null, idx = 0, bIdx = 0, slideT = 0, pollT = 0, busy = false;
@@ -45,18 +46,23 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
       .filter(function (x) { return x.trim(); }).map(esc).join('\n') + '</p>' +
       '<p class="name fade">' + esc(name) + '</p>';
   }
+  // שקופית שאינה משתנה (אחת בלבד, או בלי אירוע) — נשארת כמות שהיא: ציור מחדש היה מריץ את ההופעה ההדרגתית
+  // בכל סבב, ונראה כרענון — גם כאן וגם ב«עכשיו במסך» שבאפליקציה
   function show() {
-    var list = now(), b = $('body');
+    var list = now(), b = $('body'), h;
     if (list.length) {
       idx = idx % list.length;
       var s = list[idx++];
-      b.innerHTML = slideHTML(s.head, s.name);
+      h = slideHTML(s.head, s.name);
     } else if (data.vip.length && data.cfg.board) {
       bIdx = bIdx % data.vip.length;
-      b.innerHTML = slideHTML(data.cfg.board, data.vip[bIdx++]);
+      h = slideHTML(data.cfg.board, data.vip[bIdx++]);
     } else {
-      b.innerHTML = '<p class="head fade">' + esc(data.cfg.title) + '</p>';
+      h = '<p class="head fade">' + esc(data.cfg.title) + '</p>';
     }
+    if (h === shown) return;
+    shown = h;
+    b.innerHTML = h;
     shrink();
   }
   // שם ארוך — הגופן קטן עד שהשם נכנס במקומו, כמו בעיצוב (שתיים–שלוש שורות)
@@ -71,7 +77,7 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   function load() {
     if (busy) return;
     clearTimeout(pollT);
-    if (!code) { $('body').innerHTML = '<p class="msg">' + MSG.bad + '</p>'; return; }
+    if (!code) { shown = ''; $('body').innerHTML = '<p class="msg">' + MSG.bad + '</p>'; return; }
     busy = true;
     fetch(GATE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code: code }) })
       .then(function (r) {
@@ -90,8 +96,8 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
       })
       .catch(function (e) {
         busy = false;
-        if (e.message === 'bad') { data = null; clearInterval(slideT); $('body').innerHTML = '<p class="msg">' + MSG.bad + '</p>'; return; }
-        if (!data) $('body').innerHTML = '<p class="msg">' + MSG.net + '</p>';
+        if (e.message === 'bad') { data = null; clearInterval(slideT); shown = ''; $('body').innerHTML = '<p class="msg">' + MSG.bad + '</p>'; return; }
+        if (!data) { shown = ''; $('body').innerHTML = '<p class="msg">' + MSG.net + '</p>'; }
         pollT = setTimeout(load, RETRY_MS);
       });
   }
@@ -108,6 +114,11 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   document.addEventListener('fullscreenchange', fsBtn);
   window.addEventListener('hashchange', function () { location.reload(); });
   window.addEventListener('resize', fit);
+  // הסמן — גלוי כשמזיזים את העכבר, ונעלם אחרי שלוש שניות בלי תנועה
+  var idleT;
+  function awake() { document.body.classList.remove('idle'); clearTimeout(idleT); idleT = setTimeout(function () { document.body.classList.add('idle'); }, IDLE_MS); }
+  document.addEventListener('mousemove', awake);
+  awake();
 
   fit(); fsBtn(); setInterval(tick, TICK_MS);
   wake(); load();

@@ -24,4 +24,6 @@ body{background:var(--deep);color:var(--ink);overflow:hidden;cursor:none}
 .spin{margin:auto;width:96px;height:96px;border:10px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:rot 1s linear infinite}
 @keyframes rot{to{transform:rotate(1turn)}}
 @keyframes in{from{opacity:0}to{opacity:1}}
+.fs{position:fixed;left:50%;bottom:12%;transform:translateX(-50%);z-index:5;padding:14px 28px;border:0;border-radius:999px;
+  background:rgba(255,255,255,.92);color:var(--deep);font:700 20px Heebo,sans-serif;cursor:pointer;box-shadow:0 6px 24px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:reduce){.fade{animation:none}.spin{animation-duration:3s}}

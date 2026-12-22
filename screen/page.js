@@ -42,8 +42,9 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   }
   function slideHTML(head, name) {
     var line = String(head || '').trim().replace(/:$/, '');
-    return '<p class="head fade">' + [data.cfg.title, data.cfg.sub.replace('{תאריך}', hebDay(data.day)), line ? line + ':' : '']
-      .filter(function (x) { return x.trim(); }).map(esc).join('\n') + '</p>' +
+    var fixed = [data.cfg.title, data.cfg.sub.replace('{תאריך}', hebDay(data.day))].filter(function (x) { return x.trim(); });
+    return '<p class="head fade">' + fixed.map(function (x) { return '<span>' + esc(x) + '</span>'; }).join('') +
+      (line ? '<b>' + esc(line) + ':</b>' : '') + '</p>' +
       '<p class="name fade">' + esc(name) + '</p>';
   }
   // שקופית שאינה משתנה (אחת בלבד, או בלי אירוע) — נשארת כמות שהיא: ציור מחדש היה מריץ את ההופעה ההדרגתית
@@ -58,7 +59,7 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
       bIdx = bIdx % data.vip.length;
       h = slideHTML(data.cfg.board, data.vip[bIdx++]);
     } else {
-      h = '<p class="head fade">' + esc(data.cfg.title) + '</p>';
+      h = '<p class="head fade"><span>' + esc(data.cfg.title) + '</span></p>';
     }
     if (h === shown) return;
     shown = h;

@@ -4,12 +4,13 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
 // הדף אינו נושא מפתח למסד: הכל בשער gr-gate, והקוד שבקישור (אחרי #) נבדק שם בכל בקשה.
 // השער מחזיר את היום — השקופיות (אירועים מהכרטיסים, ימי נישואין והקדשות, כל אחת עם שעותיה), «לזכות השותפים» וההגדרות;
 // בכל שקופית: שתי שורות קבועות מההגדרות («הפעילות במרכז החסד» · «מוקדשת היום, {תאריך},» — {תאריך} הוא היום העברי), הנוסח של האירוע ונקודתיים, והשם. שקופית עם שעות משתלטת על המסך בשעותיה,
-// ובלעדיה — «כל היום» בסבב; ובלי אף אחת — «לזכות השותפים» ושם מתחלף. מתרענן כל חמש דקות ועובר יום בחצות; אינו שומר דבר במכשיר.
-// מסך מלא — בדפדפן עצמו: F11, או כרום במצב קיוסק (`--kiosk`) במחשב שמציג את המסך.
+// ובלעדיה — «כל היום» בסבב; ובלי אף אחת — «לזכות השותפים» ושם מתחלף. מתרענן כל דקה ועובר יום בחצות; אינו שומר דבר במכשיר.
+// מסך מלא — לחיצה על המסך (או OK בשלט של טלוויזיה חכמה), וגם בדפדפן עצמו: F11, או כרום במצב קיוסק (`--kiosk`) במחשב שמציג.
+// טלוויזיה שתלויה על הצד והדפדפן שבה מצייר לרוחב — «סיבוב התמונה» שבהגדרות מסובב את הבמה כולה (cfg.turn, במעלות).
 (function () {
   'use strict';
   var GATE = 'https://bwlsogunthyqwklzkrrd.supabase.co/functions/v1/gr-gate?forceFunctionRegion=eu-west-2';
-  var POLL_MS = 5 * 60 * 1000, RETRY_MS = 30 * 1000, TICK_MS = 15 * 1000, IDLE_MS = 3000;
+  var POLL_MS = 60 * 1000, RETRY_MS = 30 * 1000, TICK_MS = 15 * 1000, IDLE_MS = 3000;
   var shown = '';
   var MSG = { bad: 'הקישור אינו בתוקף', net: 'אין חיבור — מנסים שוב' };
   var code = decodeURIComponent((location.hash || '').slice(1));
@@ -17,12 +18,22 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
   var $ = function (id) { return document.getElementById(id); };
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
-  // הבמה בגודל העיצוב, מוקטנת למסך כולו
+  // הבמה בגודל העיצוב, מוקטנת למסך כולו — ומסובבת כשנקבע סיבוב; בתצוגה המוקטנת שבאפליקציה (בתוך iframe) — ישרה תמיד
+  var framed = window.top !== window;
   function fit() {
-    var st = $('stage'), port = $('scr').classList.contains('port');
+    var st = $('stage'), port = $('scr').classList.contains('port'), turn = !framed && data && +data.cfg.turn || 0;
     var w = port ? 1080 : 1920, h = port ? 1920 : 1080;
-    st.style.transform = 'translate(-50%,-50%) scale(' + Math.min(innerWidth / w, innerHeight / h) + ')';
+    var k = turn ? Math.min(innerWidth / h, innerHeight / w) : Math.min(innerWidth / w, innerHeight / h);
+    st.style.transform = 'translate(-50%,-50%) rotate(' + turn + 'deg) scale(' + k + ')';
   }
+  // מסך מלא — הדפדפן מרשה רק מתוך לחיצה: עכבר, מגע, או OK בשלט
+  function full() {
+    var el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (framed || !f || document.fullscreenElement || document.webkitFullscreenElement) return;
+    try { var p = f.call(el); if (p && p.catch) p.catch(function () { }); } catch (e) { }
+  }
+  document.addEventListener('click', full);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Enter') full(); });
   // השעה והיום — בשעון ירושלים, כמו בשער
   function jlm() {
     var d = new Date();
@@ -88,9 +99,11 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
       })
       .then(function (d) {
         busy = false;
-        var first = !data;
+        var first = !data, lay = 'scr ' + (d.cfg.layout === 'land' ? 'land' : 'port');
+        // שינוי בהגדרות (פריסה · שניות) — מיד עם הרענון, ולא בטעינה הבאה של הדף
+        if (data && (data.cfg.secs !== d.cfg.secs || $('scr').className !== lay)) { first = true; shown = ''; }
         data = d;
-        $('scr').className = 'scr ' + (d.cfg.layout === 'land' ? 'land' : 'port');
+        $('scr').className = lay;
         fit();
         if (first) { show(); clearInterval(slideT); slideT = setInterval(show, (d.cfg.secs || 10) * 1000); }
         pollT = setTimeout(load, POLL_MS);

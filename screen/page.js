@@ -10,7 +10,7 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
 (function () {
   'use strict';
   var GATE = 'https://bwlsogunthyqwklzkrrd.supabase.co/functions/v1/gr-gate?forceFunctionRegion=eu-west-2';
-  var POLL_MS = 60 * 1000, RETRY_MS = 30 * 1000, TICK_MS = 15 * 1000, IDLE_MS = 3000;
+  var POLL_MS = 60 * 1000, RETRY_MS = 30 * 1000, BAD_MS = 5 * 60 * 1000, TICK_MS = 15 * 1000, IDLE_MS = 3000;
   var shown = '';
   var MSG = { bad: 'הקישור אינו בתוקף', net: 'אין חיבור — מנסים שוב' };
   var code = decodeURIComponent((location.hash || '').slice(1));
@@ -110,7 +110,8 @@ import { hebDate, hebDayLabel } from '/gius-rag/core/hebrew.js';
       })
       .catch(function (e) {
         busy = false;
-        if (e.message === 'bad') { data = null; clearInterval(slideT); shown = ''; $('body').innerHTML = '<p class="msg">' + MSG.bad + '</p>'; return; }
+        // קישור שאינו בתוקף — ההודעה, והדף ממשיך לבדוק: איש אינו ליד הטלוויזיה כדי לרענן
+        if (e.message === 'bad') { data = null; clearInterval(slideT); shown = ''; $('body').innerHTML = '<p class="msg">' + MSG.bad + '</p>'; pollT = setTimeout(load, BAD_MS); return; }
         if (!data) { shown = ''; $('body').innerHTML = '<p class="msg">' + MSG.net + '</p>'; }
         pollT = setTimeout(load, RETRY_MS);
       });

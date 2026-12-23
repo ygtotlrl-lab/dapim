@@ -93,8 +93,9 @@
     var r=await api({action:'meet_get', id:id});
     var w=$('fbw'); if(w) w.remove();
     if(r&&r.student){ ID=id; ST=r.student; SF=r.staff||SF; MINE=r.mine||[]; TAKEN=r.taken||[]; nCls()>=1?done():pick(); return true; }
-    toast(r&&r.error==='nf'?'אין תלמיד במספר זה':'אין חיבור — נסו שוב',true);
-    if(r&&r.error==='nf') preview('<div class="msgc">אין תלמיד במספר זה</div>');
+    if(!r||r.error!=='nf') return null;
+    toast('אין תלמיד במספר זה',true);
+    preview('<div class="msgc">אין תלמיד במספר זה</div>');
     return false;
   }
   function mineHTML(){

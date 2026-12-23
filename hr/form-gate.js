@@ -1,7 +1,7 @@
 // dapim/hr/form-gate.js — בשלושת הדפים הציבוריים (טופס הרישום · קבלה לישיבה · שיבוץ לאסיפת הורים): מספר הזהות פותח את הטופס,
 // והטיוטה נשמרת בשרת — דרך השער hr-gate, במפתח שנגזר מהטופס וממספר הזהות (או הדרכון). כל השאר מוצג באפור ונעול עד אז.
 // הדף מוסר: form · A (כתובת ומפתח) · state() — מה שנשמר · restore(d) — טעינת טיוטה · onOpen(id, kind, draft) · onReset();
-// או lookup(id, kind) — בדיקה משלו במקום הטיוטה (השיבוץ), שמחזירה אם לפתוח.
+// או lookup(id, kind) — בדיקה משלו במקום הטיוטה (השיבוץ), שמחזירה אם לפתוח (null — השרת לא ענה).
 (function () {
   'use strict';
   var FG = {};
@@ -13,6 +13,8 @@
     bad: 'מספר הזהות אינו תקין',
     found: 'מצאנו טופס שהתחלתם למלא. ממשיכים מאיפה שעצרתם.',
     reset: 'להתחיל מחדש',
+    net: 'אין חיבור לשרת',
+    again: 'ניסיון נוסף',
     saved: 'הפרטים נשמרים אוטומטית, וניתן לחזור ולהשלים עם אותו מספר זהות'
   };
   FG.T = T;
@@ -38,6 +40,7 @@
       '<span class="msg">' + esc(T.bad) + '</span></div>' +
       '<p class="fg-lock" id="fg-lock">' + esc(T.lock) + '</p>' +
       '<div class="fg-found" id="fg-found" hidden><span>' + esc(T.found) + '</span><button type="button" class="btn out sm" id="fg-reset">' + esc(T.reset) + '</button></div>' +
+      '<div class="fg-found" id="fg-net" hidden><span>' + esc(T.net) + '</span><button type="button" class="btn out sm" id="fg-again">' + esc(T.again) + '</button></div>' +
       '</section>';
   };
   FG.savedNote = function () { return '<p class="fg-saved">' + esc(T.saved) + '</p>'; };
@@ -52,7 +55,7 @@
   FG.mount = function (o) {
     // נקרא בכל ציור של הטופס — הסגנון והמאזינים למסמך פעם אחת, והשדות מחדש
     if (!FG._css) { var st = document.createElement('style'); st.textContent = FG.css; document.head.appendChild(st); FG._css = true; }
-    var key = null, timer = null, opened = false;
+    var key = null, timer = null, opened = false, ready = false; // ready — הטיוטה כבר נקראה: לפני כן אין שמירה, כדי שטופס ריק לא ידרוס אותה
     var $ = function (id) { return document.getElementById(id); };
     function api(body) {
       return fetch(o.A.gate, {
@@ -65,26 +68,35 @@
       var l = $('fg-lock'); if (l) l.hidden = !on;
     }
     function err(on) { var f = document.querySelector('[data-f="_fg"]'); if (f) f.classList.toggle('err', !!on); }
+    // המספר לא נפתח — השדות חוזרים; net — השרת לא ענה: ניסיון נוסף באותו מספר, ולא טופס ריק (שמירתו הייתה דורסת את הטיוטה)
+    function unopen(net) {
+      opened = false; key = null;
+      $('fg-id').disabled = $('fg-pp').checked; $('fg-pp').disabled = false; $('fg-pn').disabled = false;
+      $('fg-net').hidden = !net;
+    }
+    var last = null;
     async function open(id, kind) {
       if (opened) return;
-      opened = true;
+      opened = true; last = [id, kind]; $('fg-net').hidden = true;
       key = kind + ':' + id;
       $('fg-id').disabled = true; $('fg-pp').disabled = true; if ($('fg-pn')) $('fg-pn').disabled = true;
       err(false);
       // בלי טיוטה — הדף בודק את המספר בעצמו (השיבוץ: התלמיד במצבה); לא נמצא — השדות נפתחים שוב
       if (o.lookup) {
         var okL = await o.lookup(id, kind);
-        if (!okL) { opened = false; key = null; $('fg-id').disabled = $('fg-pp').checked; $('fg-pp').disabled = false; $('fg-pn').disabled = false; return; }
+        if (!okL) { unopen(okL === null); return; }
         lock(false); return;
       }
       var r = await api({ action: 'draft_get', form: o.form, key: key });
-      var d = r && r.draft;
+      if (!r) { unopen(true); return; }
+      var d = r.draft;
       if (d) { o.restore(d); $('fg-found').hidden = false; }
       o.onOpen(id, kind, d || null);
+      ready = true;
       lock(false);
     }
     FG.save = function () {
-      if (!key || o.lookup) return;
+      if (!key || !ready || o.lookup) return;
       clearTimeout(timer);
       timer = setTimeout(function () { api({ action: 'draft_put', form: o.form, key: key, draft: o.state() }); }, 1200);
     };
@@ -108,6 +120,7 @@
       var v = this.value.trim().toUpperCase().replace(/\s+/g, '');
       if (v.length >= 5) open(v, 'pp');
     });
+    $('fg-again').addEventListener('click', function () { if (last) open(last[0], last[1]); });
     $('fg-reset').addEventListener('click', function (e) {
       e.stopPropagation(); // אחרת הלחיצה עצמה הייתה שומרת מיד טיוטה ריקה
       $('fg-found').hidden = true;

@@ -291,7 +291,7 @@ import { richHTML, richShow } from '/hanhala-ruchanit/core/rich.js';
         });
       }
       var c=$('copy');
-      c.innerHTML='<div class="hd"><img src="../hr/logo-white.png" alt=""><div><h1>קבלה לישיבה</h1><div>ישיבת תומכי תמימים ראשון לציון</div></div></div>'+
+      c.innerHTML='<div class="hd">'+HrLogo.svg(58)+'<div><h1>קבלה לישיבה</h1><div>ישיבת תומכי תמימים ראשון לציון</div></div></div>'+
         '<div class="meta"><span>'+gem(YEAR%1000)+'</span><span>נשלח: '+now.toLocaleDateString('he-IL')+' '+now.toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit'})+' · אסמכתא '+id.slice(0,8).toUpperCase()+'</span></div>'+
         '<table>'+rows+'</table>';
       var canvas=await html2canvas(c,{scale:2,backgroundColor:'#ffffff',logging:false});
